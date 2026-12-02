@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cloud9: Skyline Relay — Booth Kiosk Mini-Game</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app" class="kiosk-shell">
+    <!-- Top Stadium Telemetry Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <span class="c9-mark">C9</span>
+        <div>
+          <div class="brand-title">SKYLINE RELAY</div>
+          <div class="brand-sub" id="profile-badge">BOOTH BLITZ 60S · 128 BPM</div>
+        </div>
+      </div>
+
+      <div class="live-metrics" id="hud-metrics">
+        <div class="metric-pill">
+          <span class="m-label">SCORE</span>
+          <span class="m-value" id="hud-score">0</span>
+        </div>
+        <div class="metric-pill">
+          <span class="m-label">COMBO</span>
+          <span class="m-value accent-cyan" id="hud-combo">0x</span>
+        </div>
+        <div class="metric-pill">
+          <span class="m-label">REACTION</span>
+          <span class="m-value" id="hud-reaction">-- ms</span>
+        </div>
+        <div class="metric-pill timer-pill">
+          <span class="m-label" id="hud-phase">OPENING</span>
+          <span class="m-value" id="hud-timer">60.0s</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-operator" class="ghost-btn" title="Operator Tempo Settings">TEMPO</button>
+        <button id="btn-mute" class="ghost-btn" title="Toggle Audio">SFX ON</button>
+      </div>
+    </header>
+
+    <!-- Main Arena Canvas Stage -->
+    <main class="arena-stage">
+      <canvas id="arena-canvas"></canvas>
+
+      <!-- Live Feedback Chip & Overdrive Trigger -->
+      <div class="arena-bottom-hud" id="playing-controls" hidden>
+        <div class="overdrive-bar-wrap">
+          <div class="od-header">
+            <span>SKYLINE OVERDRIVE</span>
+            <span id="hud-od-pct">0%</span>
+          </div>
+          <div class="od-track">
+            <div class="od-fill" id="hud-od-fill"></div>
+          </div>
+        </div>
+        <button id="btn-overdrive" class="od-btn" disabled>
+          OVERDRIVE <span class="key-hint">SHIFT / R-CLICK</span>
+        </button>
+      </div>
+
+      <!-- Attract Mode Overlay (Booth Idle Screen) -->
+      <section class="overlay-card" id="overlay-attract">
+        <div class="kicker">CLOUD9 x JETBRAINS · LIVE BOOTH KIOSK</div>
+        <h1>SKYLINE RELAY</h1>
+        <p class="lead">60-second esports reflex &amp; tactical intercept benchmark. Lock threats inside the gold ring for 2x tempo combos.</p>
+
+        <div class="legend-strip">
+          <div class="legend-chip"><span class="swatch cyan">◆</span> Intercept</div>
+          <div class="legend-chip"><span class="swatch cobalt">⬡</span> 2-Hit Armor</div>
+          <div class="legend-chip"><span class="swatch gold">★</span> Clutch +500</div>
+          <div class="legend-chip"><span class="swatch crimson">▲</span> Let Red Pass</div>
+        </div>
+
+        <div class="cta-row">
+          <button id="btn-start" class="primary-btn">START 60s MATCH <span class="key-hint">SPACE</span></button>
+        </div>
+
+        <div class="controls-note">
+          Mouse/Touch: Click or tap any lane · Keyboard: W/A/S/D or Arrows + Space · Overdrive: Shift / Right-Click
+        </div>
+
+        <div class="lb-panel">
+          <div class="lb-head">
+            <span>BOOTH LEADERBOARD</span>
+            <span class="lb-sub">TOP 5 SESSIONS</span>
+          </div>
+          <ol id="attract-leaderboard" class="lb-list"></ol>
+        </div>
+      </section>
+
+      <!-- Post-Match Results Overlay -->
+      <section class="overlay-card results-card" id="overlay-results" hidden>
+        <div class="results-top">
+          <div>
+            <div class="kicker">SESSION COMPLETE · MATCH TELEMETRY</div>
+            <div class="final-score" id="res-score">0</div>
+          </div>
+          <div class="grade-badge" id="res-grade">A</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="s-label">MEDIAN REACTION</span>
+            <span class="s-val" id="res-reaction">-- ms</span>
+          </div>
+          <div class="stat-box">
+            <span class="s-label">PEAK COMBO</span>
+            <span class="s-val" id="res-combo">0x</span>
+          </div>
+          <div class="stat-box">
+            <span class="s-label">PRECISION</span>
+            <span class="s-val" id="res-precision">0%</span>
+          </div>
+          <div class="stat-box">
+            <span class="s-label">PERFECT / DISCIPLINE</span>
+            <span class="s-val" id="res-perfect">0 / 0</span>
+          </div>
+        </div>
+
+        <form id="initials-form" class="initials-row">
+          <label for="initials-input">BOOTH INITIALS</label>
+          <input id="initials-input" type="text" maxlength="3" placeholder="C9P" value="C9P" autocomplete="off" />
+          <button type="submit" class="secondary-btn" id="btn-save-score">SAVE SCORE</button>
+          <button type="button" class="ghost-btn" id="btn-export-card">MATCH CARD PNG</button>
+        </form>
+
+        <div class="lb-panel compact">
+          <ol id="results-leaderboard" class="lb-list"></ol>
+        </div>
+
+        <div class="cta-row">
+          <button id="btn-play-again" class="primary-btn">PLAY AGAIN <span class="key-hint">SPACE</span></button>
+          <button id="btn-back-attract" class="ghost-btn">ATTRACT SCREEN</button>
+        </div>
+      </section>
+
+      <!-- Operator Tempo Modal (Custom JSON Import + Preset Selector) -->
+      <section class="overlay-card operator-card" id="overlay-operator" hidden>
+        <div class="kicker">BOOTH OPERATOR PANEL · ZERO EXTERNAL CDN</div>
+        <h2>Match Tempo Profiles</h2>
+        <p class="lead">Switch LAN booth pacing or paste a custom tournament tempo JSON (no proprietary match files bundled).</p>
+
+        <div id="preset-buttons" class="preset-grid"></div>
+
+        <label class="json-label" for="tempo-json-input">Custom Tempo JSON (Optional)</label>
+        <textarea id="tempo-json-input" rows="5" spellcheck="false">{
+  "name": "Finals Overtime",
+  "subtitle": "High-Intensity Booth Drill",
+  "bpm": 136,
+  "durationSec": 60,
+  "baseSpeed": 0.37,
+  "decoyChance": 0.2,
+  "armorChance": 0.22
+}</textarea>
+        <div id="tempo-json-status" class="status-msg"></div>
+
+        <div class="cta-row">
+          <button id="btn-apply-json" class="secondary-btn">LOAD CUSTOM JSON</button>
+          <button id="btn-reset-lb" class="ghost-btn">RESET LEADERBOARD</button>
+          <button id="btn-close-operator" class="primary-btn">DONE</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

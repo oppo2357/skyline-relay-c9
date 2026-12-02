@@ -1,0 +1,19 @@
+{
+  "name": "skyline-relay-c9",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloud9: Skyline Relay — 60-second esports booth kiosk reaction & tactical intercept mini-game built for Cloud9 x JetBrains: Sky's The Limit Hackathon (Category 3).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}
