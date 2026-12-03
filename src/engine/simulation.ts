@@ -179,10 +179,13 @@ export function fireIntercept(state: MatchState, sectorOverride?: SectorId, aren
     .sort((a, b) => a.dist - b.dist);
 
   if (candidates.length === 0) {
+    const incomingInLane = state.targets.some((t) => t.sector === sector && t.dist > INTERCEPT_RING_OUTER + 0.28);
     state.stats.misses += 1;
-    state.stats.combo = 0;
+    if (!incomingInLane) {
+      state.stats.combo = 0;
+    }
     state.shakeIntensity = Math.max(state.shakeIntensity, 4);
-    state.lastHitLabel = 'MISS';
+    state.lastHitLabel = incomingInLane ? 'TOO EARLY' : 'MISS';
     state.lastHitTone = 'navy';
     state.pendingAudio.push('miss');
     const angle = SECTOR_ANGLES[sector];
@@ -190,7 +193,7 @@ export function fireIntercept(state: MatchState, sectorOverride?: SectorId, aren
       x: Math.cos(angle) * arenaRadius * 0.36,
       y: Math.sin(angle) * arenaRadius * 0.36,
       vy: -36,
-      text: 'EMPTY LANE',
+      text: incomingInLane ? 'TOO EARLY' : 'EMPTY LANE',
       color: '#5C708A',
       life: 0.5,
       maxLife: 0.5,
@@ -235,15 +238,10 @@ export function fireIntercept(state: MatchState, sectorOverride?: SectorId, aren
     return { hit: true, quality: 'decoy', pointsDelta: 0 };
   }
 
-  // Record reaction time from entering intercept ring (or spawn if snapped early)
-  const reactionBase = target.enteredRingAtMs ?? target.spawnedAtMs;
-  const reactionMs = Math.max(60, Math.round(state.elapsedMs - reactionBase));
-  state.stats.reactionTimesMs.push(reactionMs);
-
-  // Armored first hit cracks shield
+  // Armored first hit cracks shield (do not double-count reaction time or pull target closer!)
   if (target.hp > 1) {
     target.hp -= 1;
-    target.dist = Math.min(0.82, target.dist + 0.08); // knockback
+    target.dist = Math.max(target.dist, Math.min(0.82, target.dist + 0.08)); // safe outward knockback
     const pts = 120 * (state.overdriveRemainingMs > 0 ? 2 : 1);
     state.stats.score += pts;
     state.shakeIntensity = Math.max(state.shakeIntensity, 5);
@@ -262,6 +260,13 @@ export function fireIntercept(state: MatchState, sectorOverride?: SectorId, aren
       maxLife: 0.65,
     });
     return { hit: true, quality: 'armor_crack', pointsDelta: pts };
+  }
+
+  // Record accurate reaction time only once target entered the intercept ring
+  const reactionMs =
+    target.enteredRingAtMs !== null ? Math.max(60, Math.round(state.elapsedMs - target.enteredRingAtMs)) : null;
+  if (reactionMs !== null) {
+    state.stats.reactionTimesMs.push(reactionMs);
   }
 
   // Full intercept!
@@ -318,7 +323,14 @@ export function fireIntercept(state: MatchState, sectorOverride?: SectorId, aren
     y: pos.y - 12,
     vy: -48,
     text: `+${points}`,
-    subtext: isPerfect ? `PERFECT · ${reactionMs}ms` : `${reactionMs}ms`,
+    subtext:
+      reactionMs !== null
+        ? isPerfect
+          ? `PERFECT · ${reactionMs}ms`
+          : `${reactionMs}ms`
+        : isPerfect
+        ? 'PERFECT SNAP'
+        : 'EARLY LOCK',
     color: target.kind === 'clutch' || isPerfect ? '#C98A00' : '#0077B6',
     life: 0.78,
     maxLife: 0.78,

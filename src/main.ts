@@ -70,6 +70,13 @@ let state: MatchState = createMatchState(activeProfile, 20261202, 'attract');
 let leaderboard: LeaderboardEntry[] = loadLeaderboard();
 let lastArenaRadius = 240;
 let scoreSavedForMatch = false;
+let resultsEnteredAt = 0;
+let lastInputAt = performance.now();
+let lastSavedTimestampIso: string | null = null;
+
+function markInput(): void {
+  lastInputAt = performance.now();
+}
 
 function resizeCanvas(): void {
   const rect = canvas.getBoundingClientRect();
@@ -80,20 +87,27 @@ function resizeCanvas(): void {
 }
 
 function renderLeaderboardList(targetEl: HTMLElement, rows: LeaderboardEntry[]): void {
-  targetEl.innerHTML = rows
-    .slice(0, 5)
-    .map(
-      (r, idx) => `
-      <li class="lb-row">
-        <span class="lb-rank">#${idx + 1}</span>
-        <span class="lb-init">${r.initials}</span>
-        <span class="lb-score">${r.score.toLocaleString('en-US')}</span>
-        <span class="lb-ms">${r.medianReactionMs > 0 ? `${r.medianReactionMs}ms` : '--'}</span>
-        <span class="lb-combo">${r.peakCombo}x</span>
-        <span class="lb-grade">${r.grade}</span>
-      </li>`,
-    )
-    .join('');
+  targetEl.textContent = '';
+  rows.slice(0, 5).forEach((r, idx) => {
+    const li = document.createElement('li');
+    li.className = `lb-row${lastSavedTimestampIso && r.timestampIso === lastSavedTimestampIso ? ' lb-row--you' : ''}`;
+
+    const cells: Array<[string, string]> = [
+      ['lb-rank', `#${idx + 1}`],
+      ['lb-init', r.initials],
+      ['lb-score', r.score.toLocaleString('en-US')],
+      ['lb-ms', r.medianReactionMs > 0 ? `${r.medianReactionMs}ms` : '--'],
+      ['lb-combo', `${r.peakCombo}x`],
+      ['lb-grade', r.grade],
+    ];
+    for (const [cls, txt] of cells) {
+      const sp = document.createElement('span');
+      sp.className = cls;
+      sp.textContent = txt;
+      li.appendChild(sp);
+    }
+    targetEl.appendChild(li);
+  });
 }
 
 function renderPresets(): void {
@@ -161,15 +175,21 @@ function pointerSector(clientX: number, clientY: number): SectorId {
   const rect = canvas.getBoundingClientRect();
   const dx = clientX - (rect.left + rect.width / 2);
   const dy = clientY - (rect.top + rect.height / 2);
+  // Deadzone near center prevents accidental touch-kiosk sector flips
+  if (Math.hypot(dx, dy) < rect.width * 0.06) {
+    return state.activeSector;
+  }
   return sectorFromAngle(Math.atan2(dy, dx));
 }
 
 canvas.addEventListener('pointermove', (e) => {
   if (state.mode !== 'playing') return;
+  markInput();
   state.activeSector = pointerSector(e.clientX, e.clientY);
 });
 
 canvas.addEventListener('pointerdown', (e) => {
+  markInput();
   if (state.mode !== 'playing') return;
   synth.unlock();
   if (e.button === 2) {
@@ -185,6 +205,8 @@ canvas.addEventListener('contextmenu', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
+  markInput();
+  if (e.repeat) return;
   if (!overlayOperator.hidden) {
     if (e.key === 'Escape') overlayOperator.hidden = true;
     return;
@@ -193,8 +215,13 @@ window.addEventListener('keydown', (e) => {
 
   if (e.code === 'Space') {
     e.preventDefault();
-    if (state.mode === 'attract' || state.mode === 'results') {
+    if (state.mode === 'attract') {
       beginMatch();
+    } else if (state.mode === 'results') {
+      // 1.5s lock prevents Space-mashing players from accidentally skipping their results screen
+      if (performance.now() - resultsEnteredAt >= 1500) {
+        beginMatch();
+      }
     } else if (state.mode === 'playing') {
       fireIntercept(state, undefined, lastArenaRadius);
     }
@@ -330,6 +357,22 @@ function loop(now: number): void {
   }
 
   if (prevMode !== state.mode) {
+    if (state.mode === 'results') {
+      resultsEnteredAt = performance.now();
+    }
+    syncOverlays();
+  }
+
+  // Booth Kiosk Auto-Reset Idle Watchdog (returns unattended station cleanly to Attract mode)
+  const idleMs = now - lastInputAt;
+  if (
+    (state.mode === 'results' && idleMs > 20_000) ||
+    (state.mode === 'playing' && idleMs > 12_000 && state.elapsedMs > 8_000)
+  ) {
+    initialsInput.blur();
+    overlayOperator.hidden = true;
+    state = createMatchState(activeProfile, Date.now() & 0x7fffffff, 'attract');
+    lastInputAt = now;
     syncOverlays();
   }
 

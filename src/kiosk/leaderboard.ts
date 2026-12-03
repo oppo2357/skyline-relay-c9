@@ -1,6 +1,7 @@
 import type { Grade, LeaderboardEntry } from '../engine/types';
 
 const STORAGE_KEY = 'c9_skyline_relay_kiosk_lb_v1';
+const VALID_GRADES = new Set<Grade>(['S+', 'S', 'A', 'B', 'C']);
 
 export const BENCHMARK_ENTRIES: LeaderboardEntry[] = [
   {
@@ -45,22 +46,68 @@ export const BENCHMARK_ENTRIES: LeaderboardEntry[] = [
   },
 ];
 
-export function loadLeaderboard(): LeaderboardEntry[] {
+function isValidEntry(raw: unknown): raw is LeaderboardEntry {
+  if (!raw || typeof raw !== 'object') return false;
+  const e = raw as Record<string, unknown>;
+  return (
+    typeof e.initials === 'string' &&
+    /^[A-Z0-9_]{3}$/.test(e.initials) &&
+    typeof e.score === 'number' &&
+    Number.isFinite(e.score) &&
+    e.score >= 0 &&
+    e.score < 1_000_000 &&
+    typeof e.grade === 'string' &&
+    VALID_GRADES.has(e.grade as Grade) &&
+    typeof e.peakCombo === 'number' &&
+    Number.isFinite(e.peakCombo) &&
+    e.peakCombo >= 0 &&
+    typeof e.medianReactionMs === 'number' &&
+    Number.isFinite(e.medianReactionMs) &&
+    e.medianReactionMs >= 0 &&
+    typeof e.profileId === 'string' &&
+    e.profileId.length > 0 &&
+    typeof e.timestampIso === 'string'
+  );
+}
+
+export function loadLeaderboard(profileId?: string): LeaderboardEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [...BENCHMARK_ENTRIES];
-    const parsed = JSON.parse(raw) as LeaderboardEntry[];
-    if (!Array.isArray(parsed) || parsed.length === 0) return [...BENCHMARK_ENTRIES];
-    return parsed.sort((a, b) => b.score - a.score).slice(0, 10);
+    if (!raw) {
+      return profileId
+        ? BENCHMARK_ENTRIES.filter((e) => e.profileId === profileId)
+        : [...BENCHMARK_ENTRIES];
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [...BENCHMARK_ENTRIES];
+    const clean = parsed.filter(isValidEntry);
+    if (clean.length === 0) return [...BENCHMARK_ENTRIES];
+    const filtered = profileId ? clean.filter((e) => e.profileId === profileId) : clean;
+    const base = filtered.length > 0 ? filtered : BENCHMARK_ENTRIES;
+    return [...base].sort((a, b) => b.score - a.score).slice(0, 10);
   } catch {
     return [...BENCHMARK_ENTRIES];
   }
 }
 
 export function saveScoreEntry(entry: Omit<LeaderboardEntry, 'timestampIso'>): LeaderboardEntry[] {
+  // Reject custom operator profiles from polluting official 60s booth leaderboards
+  if (entry.profileId.startsWith('custom-')) {
+    return loadLeaderboard();
+  }
+  const safeGrade: Grade = VALID_GRADES.has(entry.grade) ? entry.grade : 'C';
+  const safeScore = Number.isFinite(entry.score) ? Math.max(0, Math.min(999_999, Math.round(entry.score))) : 0;
+  const safeReaction = Number.isFinite(entry.medianReactionMs) ? Math.max(0, Math.round(entry.medianReactionMs)) : 0;
+  const safeCombo = Number.isFinite(entry.peakCombo) ? Math.max(0, Math.round(entry.peakCombo)) : 0;
+
   const sanitized: LeaderboardEntry = {
-    ...entry,
     initials: (entry.initials.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || 'PRO').padEnd(3, '_').slice(0, 3),
+    score: safeScore,
+    grade: safeGrade,
+    medianReactionMs: safeReaction,
+    peakCombo: safeCombo,
+    profileId: entry.profileId,
+    isBenchmark: false,
     timestampIso: new Date().toISOString(),
   };
   const current = loadLeaderboard();
@@ -97,11 +144,9 @@ export function renderMatchCardPng(opts: {
   const ctx = c.getContext('2d');
   if (!ctx) return '';
 
-  // Bright Cloud9 Stadium Card
   ctx.fillStyle = '#F4F9FD';
   ctx.fillRect(0, 0, c.width, c.height);
 
-  // Top telemetry header strip
   ctx.fillStyle = '#081C38';
   ctx.fillRect(0, 0, c.width, 108);
   ctx.fillStyle = '#00AEEF';
@@ -114,7 +159,6 @@ export function renderMatchCardPng(opts: {
   ctx.font = '600 18px "Segoe UI", system-ui, sans-serif';
   ctx.fillText(`OFFICIAL BOOTH MATCH RECEIPT  ·  ${opts.profileName.toUpperCase()}`, 48, 90);
 
-  // Grade badge on right
   ctx.fillStyle = opts.grade.startsWith('S') ? '#FFB800' : '#00AEEF';
   ctx.fillRect(880, 152, 152, 152);
   ctx.fillStyle = '#081C38';
@@ -123,7 +167,6 @@ export function renderMatchCardPng(opts: {
   ctx.fillText(opts.grade, 956, 256);
   ctx.textAlign = 'left';
 
-  // Player & Score
   ctx.fillStyle = '#4B6484';
   ctx.font = '700 20px "Segoe UI", system-ui, sans-serif';
   ctx.fillText(`PLAYER ${opts.initials}`, 48, 186);
@@ -132,7 +175,6 @@ export function renderMatchCardPng(opts: {
   ctx.font = '900 96px "Segoe UI", system-ui, sans-serif';
   ctx.fillText(opts.score.toLocaleString('en-US'), 48, 286);
 
-  // Metric tiles
   const tiles = [
     { label: 'MEDIAN REACTION', value: opts.medianReactionMs > 0 ? `${opts.medianReactionMs} ms` : '--' },
     { label: 'PEAK COMBO', value: `${opts.peakCombo}x` },
@@ -156,7 +198,7 @@ export function renderMatchCardPng(opts: {
 
   ctx.fillStyle = '#5B7494';
   ctx.font = '600 16px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText('BUILT FOR CLOUD9 x JETBRAINS: SKY\'S THE LIMIT HACKATHON', 48, 568);
+  ctx.fillText("BUILT FOR CLOUD9 x JETBRAINS: SKY'S THE LIMIT HACKATHON", 48, 568);
 
   return c.toDataURL('image/png');
 }

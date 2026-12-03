@@ -146,5 +146,36 @@ describe('Cloud9: Skyline Relay deterministic engine', () => {
 
     const bad = parseTempoProfileJson(JSON.stringify({ name: 'Broken', bpm: 999 }));
     expect(bad.ok).toBe(false);
+
+    // Probability sum normalization (prevents standard packets from hitting 0% in overtime)
+    const extreme = parseTempoProfileJson(
+      JSON.stringify({ name: 'Extreme', bpm: 130, decoyChance: 0.45, armorChance: 0.45, clutchChance: 0.4 }),
+    );
+    expect(extreme.ok).toBe(true);
+    if (extreme.ok) {
+      const p = extreme.profile;
+      expect(p.decoyChance + p.armorChance + p.clutchChance * 1.65).toBeLessThanOrEqual(0.751);
+    }
+
+    // Non-ASCII custom name generates non-colliding slug id
+    const jp = parseTempoProfileJson(JSON.stringify({ name: '東京大会', bpm: 128 }));
+    expect(jp.ok).toBe(true);
+    if (jp.ok) {
+      expect(jp.profile.id).not.toBe('custom-');
+      expect(jp.profile.id).not.toBe('custom--');
+    }
+  });
+
+  it('preserves combo on TOO EARLY whiff when an incoming target is visible in lane', () => {
+    const s = startNewMatch(profile, 21);
+    s.stats.combo = 5;
+    s.targets = [];
+    const far = spawnTarget(s, 0, 'packet');
+    far.dist = 0.95;
+
+    const res = fireIntercept(s, 0);
+    expect(res.hit).toBe(false);
+    expect(s.lastHitLabel).toBe('TOO EARLY');
+    expect(s.stats.combo).toBe(5);
   });
 });
