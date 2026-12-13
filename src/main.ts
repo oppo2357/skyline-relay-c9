@@ -78,6 +78,16 @@ function markInput(): void {
   lastInputAt = performance.now();
 }
 
+// Touch keyboards, paste and composition need not generate keydown.
+initialsInput.addEventListener('input', markInput);
+initialsInput.addEventListener('compositionupdate', markInput);
+overlayResults.addEventListener('pointerdown', markInput);
+
+function resetInitials(): void {
+  initialsInput.blur();
+  initialsInput.value = initialsInput.defaultValue;
+}
+
 function resizeCanvas(): void {
   const rect = canvas.getBoundingClientRect();
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -145,6 +155,7 @@ function syncOverlays(): void {
   playingControls.hidden = state.mode !== 'playing';
 
   if (state.mode === 'attract') {
+    resetInitials();
     renderLeaderboardList(attractLbEl, leaderboard);
   }
   if (state.mode === 'results') {
@@ -164,6 +175,8 @@ function syncOverlays(): void {
 }
 
 function beginMatch(): void {
+  resetInitials();
+  markInput();
   synth.unlock();
   overlayOperator.hidden = true;
   scoreSavedForMatch = false;
@@ -291,7 +304,8 @@ btnResetLb.addEventListener('click', () => {
 
 initialsForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  if (scoreSavedForMatch) return;
+  if (state.mode !== 'results' || scoreSavedForMatch) return;
+  markInput();
   const medianMs = computeMedian(state.stats.reactionTimesMs);
   const grade = computeGrade(state.stats.score);
   leaderboard = saveScoreEntry({
@@ -364,15 +378,15 @@ function loop(now: number): void {
   }
 
   // Booth Kiosk Auto-Reset Idle Watchdog (returns unattended station cleanly to Attract mode)
-  const idleMs = now - lastInputAt;
+  const checkedAt = performance.now();
+  const idleMs = checkedAt - lastInputAt;
   if (
-    (state.mode === 'results' && idleMs > 20_000) ||
+    (state.mode === 'results' && checkedAt - Math.max(lastInputAt, resultsEnteredAt) > 20_000) ||
     (state.mode === 'playing' && idleMs > 12_000 && state.elapsedMs > 8_000)
   ) {
-    initialsInput.blur();
     overlayOperator.hidden = true;
     state = createMatchState(activeProfile, Date.now() & 0x7fffffff, 'attract');
-    lastInputAt = now;
+    lastInputAt = checkedAt;
     syncOverlays();
   }
 
