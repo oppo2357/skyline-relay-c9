@@ -123,7 +123,7 @@ function renderLeaderboardList(targetEl: HTMLElement, rows: LeaderboardEntry[]):
 function renderPresets(): void {
   presetButtonsEl.innerHTML = BUILTIN_TEMPO_PROFILES.map(
     (p) => `
-    <button type="button" class="preset-btn ${p.id === activeProfile.id ? 'active' : ''}" data-profile-id="${p.id}">
+    <button type="button" class="preset-btn ${p.id === activeProfile.id ? 'active' : ''}" aria-pressed="${p.id === activeProfile.id}" data-profile-id="${p.id}">
       <div class="preset-name">${p.name}</div>
       <div class="preset-meta">${p.bpm} BPM · ${p.durationSec}s</div>
     </button>`,
@@ -146,7 +146,12 @@ function setProfile(profile: TempoProfile): void {
     state = createMatchState(activeProfile, Date.now() & 0x7fffffff, 'attract');
     syncOverlays();
   }
-  renderPresets();
+  // Keep the focused button mounted while changing the tempo.
+  presetButtonsEl.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach(btn => {
+    const selected = btn.dataset.profileId === profile.id;
+    btn.classList.toggle('active', selected);
+    btn.setAttribute('aria-pressed', String(selected));
+  });
 }
 
 function syncOverlays(): void {
@@ -178,7 +183,7 @@ function beginMatch(): void {
   resetInitials();
   markInput();
   synth.unlock();
-  overlayOperator.hidden = true;
+  setOperatorOpen(false);
   scoreSavedForMatch = false;
   state = startNewMatch(activeProfile);
   syncOverlays();
@@ -221,10 +226,23 @@ window.addEventListener('keydown', (e) => {
   markInput();
   if (e.repeat) return;
   if (!overlayOperator.hidden) {
-    if (e.key === 'Escape') overlayOperator.hidden = true;
+    if (e.key === 'Escape') closeOperator();
+    if (e.key === 'Tab') {
+      const first = overlayOperator.querySelector<HTMLElement>('button:enabled, textarea:enabled');
+      const current = document.activeElement;
+      if (e.shiftKey && (current === overlayOperator || current === first)) {
+        e.preventDefault();
+        btnCloseOperator.focus();
+      } else if (!e.shiftKey && current === btnCloseOperator && first) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
     return;
   }
   if (document.activeElement === initialsInput) return;
+  // Native Space activates a focused button on keyup. Do not start a game as well.
+  if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
 
   if (e.code === 'Space') {
     e.preventDefault();
@@ -273,14 +291,27 @@ btnMute.addEventListener('click', () => {
   btnMute.textContent = next ? 'SFX OFF' : 'SFX ON';
 });
 
+function setOperatorOpen(open: boolean): void {
+  if (open === !overlayOperator.hidden) return;
+  overlayOperator.hidden = !open;
+  btnOperator.setAttribute('aria-expanded', String(open));
+  document.querySelectorAll<HTMLElement>('#app > header, .arena-stage > :not(#overlay-operator)')
+    .forEach(el => { el.inert = open; });
+}
+
+function closeOperator(): void {
+  setOperatorOpen(false);
+  btnOperator.focus({ preventScroll: true });
+}
+
 btnOperator.addEventListener('click', () => {
+  if (!overlayOperator.hidden) return closeOperator();
   renderPresets();
-  overlayOperator.hidden = !overlayOperator.hidden;
+  setOperatorOpen(true);
+  overlayOperator.focus({ preventScroll: true });
 });
 
-btnCloseOperator.addEventListener('click', () => {
-  overlayOperator.hidden = true;
-});
+btnCloseOperator.addEventListener('click', closeOperator);
 
 btnApplyJson.addEventListener('click', () => {
   const res = parseTempoProfileJson(tempoJsonInput.value);
@@ -384,7 +415,7 @@ function loop(now: number): void {
     (state.mode === 'results' && checkedAt - Math.max(lastInputAt, resultsEnteredAt) > 20_000) ||
     (state.mode === 'playing' && idleMs > 12_000 && state.elapsedMs > 8_000)
   ) {
-    overlayOperator.hidden = true;
+    setOperatorOpen(false);
     state = createMatchState(activeProfile, Date.now() & 0x7fffffff, 'attract');
     lastInputAt = checkedAt;
     syncOverlays();

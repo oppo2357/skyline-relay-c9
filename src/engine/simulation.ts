@@ -22,13 +22,6 @@ export const SECTOR_ANGLES: Record<SectorId, number> = {
   3: Math.PI,      // West
 };
 
-export const SECTOR_LABELS: Record<SectorId, string> = {
-  0: 'NORTH [W]',
-  1: 'EAST [D]',
-  2: 'SOUTH [S]',
-  3: 'WEST [A]',
-};
-
 /** Deterministic mulberry32 step for reproducible tests & smooth wave cadence. */
 export function nextRandom(state: MatchState): number {
   state.rngState = (state.rngState + 0x6d2b79f5) | 0;

@@ -38,7 +38,7 @@
       </div>
 
       <div class="header-actions">
-        <button id="btn-operator" class="ghost-btn" title="Operator Tempo Settings">TEMPO</button>
+        <button id="btn-operator" aria-controls="overlay-operator" aria-expanded="false" class="ghost-btn" title="Operator Tempo Settings">TEMPO</button>
         <button id="btn-mute" class="ghost-btn" title="Toggle Audio">SFX ON</button>
       </div>
     </header>
@@ -140,9 +140,9 @@
       </section>
 
       <!-- Operator Tempo Modal (Custom JSON Import + Preset Selector) -->
-      <section class="overlay-card operator-card" id="overlay-operator" hidden>
+      <section class="overlay-card operator-card" id="overlay-operator" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="tempo-heading" hidden>
         <div class="kicker">BOOTH OPERATOR PANEL · ZERO EXTERNAL CDN</div>
-        <h2>Match Tempo Profiles</h2>
+        <h2 id="tempo-heading">Match Tempo Profiles</h2>
         <p class="lead">Switch LAN booth pacing or paste a custom tournament tempo JSON (no proprietary match files bundled).</p>
 
         <div id="preset-buttons" class="preset-grid"></div>
