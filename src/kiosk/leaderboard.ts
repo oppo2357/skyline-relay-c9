@@ -5,7 +5,7 @@ const VALID_GRADES = new Set<Grade>(['S+', 'S', 'A', 'B', 'C']);
 
 export const BENCHMARK_ENTRIES: LeaderboardEntry[] = [
   {
-    initials: 'C9X',
+    initials: 'SRX',
     score: 26400,
     grade: 'S',
     medianReactionMs: 218,
@@ -154,7 +154,7 @@ export function renderMatchCardPng(opts: {
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 34px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText('CLOUD9 : SKYLINE RELAY', 48, 62);
+  ctx.fillText('SKYLINE RELAY', 48, 62);
   ctx.fillStyle = '#7CE0FF';
   ctx.font = '600 18px "Segoe UI", system-ui, sans-serif';
   ctx.fillText(`OFFICIAL BOOTH MATCH RECEIPT  ·  ${opts.profileName.toUpperCase()}`, 48, 90);
@@ -198,7 +198,7 @@ export function renderMatchCardPng(opts: {
 
   ctx.fillStyle = '#5B7494';
   ctx.font = '600 16px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText("BUILT FOR CLOUD9 x JETBRAINS: SKY'S THE LIMIT HACKATHON", 48, 568);
+  ctx.fillText("SKYLINE RELAY  /  60-SECOND BOOTH CHALLENGE", 48, 568);
 
   return c.toDataURL('image/png');
 }

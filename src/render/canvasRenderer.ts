@@ -179,7 +179,7 @@ export function drawArena(
     ctx.restore();
   }
 
-  // Central Cloud9 Relay Core & Turret Pointer
+  // Central Relay Core & Turret Pointer
   const coreR = arenaRadius * CORE_BREACH_DIST;
   ctx.save();
   // Core shadow ring
@@ -216,12 +216,12 @@ export function drawArena(
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  // Core emblem ("C9")
+  // Core emblem ("SR")
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '900 15px "Segoe UI", system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('C9', 0, 1);
+  ctx.fillText('SR', 0, 1);
 
   // Floating Callouts
   for (const c of state.callouts) {

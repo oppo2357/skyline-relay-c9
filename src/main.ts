@@ -345,7 +345,7 @@ initialsForm.addEventListener('submit', (e) => {
   const medianMs = computeMedian(state.stats.reactionTimesMs);
   const grade = computeGrade(state.stats.score);
   leaderboard = saveScoreEntry({
-    initials: initialsInput.value || 'C9P',
+    initials: initialsInput.value || 'PLY',
     score: state.stats.score,
     grade,
     medianReactionMs: medianMs,
@@ -358,7 +358,7 @@ initialsForm.addEventListener('submit', (e) => {
 
 btnExportCard.addEventListener('click', () => {
   const url = renderMatchCardPng({
-    initials: (initialsInput.value || 'C9P').toUpperCase().slice(0, 3),
+    initials: (initialsInput.value || 'PLY').toUpperCase().slice(0, 3),
     score: state.stats.score,
     grade: computeGrade(state.stats.score),
     medianReactionMs: computeMedian(state.stats.reactionTimesMs),
@@ -369,7 +369,7 @@ btnExportCard.addEventListener('click', () => {
   if (!url) return;
   const a = document.createElement('a');
   a.href = url;
-  a.download = `cloud9-skyline-relay-${Date.now()}.png`;
+  a.download = `skyline-relay-${Date.now()}.png`;
   a.click();
 });
 

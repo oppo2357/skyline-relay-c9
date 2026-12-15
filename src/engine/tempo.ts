@@ -4,7 +4,7 @@ export const BUILTIN_TEMPO_PROFILES: TempoProfile[] = [
   {
     id: 'booth-blitz-60',
     name: 'Booth Blitz 60s',
-    subtitle: 'Balanced Cloud9 LAN Kiosk Pace',
+    subtitle: 'Balanced LAN Kiosk Pace',
     bpm: 128,
     durationSec: 60,
     spawnIntervalOpeningSec: 0.9375, // 2 beats @ 128 BPM
