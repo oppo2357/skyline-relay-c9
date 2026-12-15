@@ -1,0 +1,176 @@
+{
+  "report": {
+    "CssNonIntegerLengthInPixels": [
+      "src/styles.css:106",
+      "src/styles.css:159",
+      "src/styles.css:259",
+      "src/styles.css:276",
+      "src/styles.css:323",
+      "src/styles.css:357",
+      "src/styles.css:396",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:506",
+      "src/styles.css:518",
+      "src/styles.css:540",
+      "src/styles.css:581"
+    ],
+    "CssRedundantUnit": [
+      "src/styles.css:184"
+    ],
+    "CssUnusedSymbol": [
+      "src/styles.css:203",
+      "src/styles.css:210",
+      "src/styles.css:392",
+      "src/styles.css:404",
+      "src/styles.css:405",
+      "src/styles.css:406",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:409",
+      "src/styles.css:511",
+      "src/styles.css:554",
+      "src/styles.css:579"
+    ],
+    "GrazieInspection": [
+      "src/engine/simulation.ts:176"
+    ],
+    "JSUnusedGlobalSymbols": [
+      "src/engine/simulation.ts:25"
+    ],
+    "PackageJsonMismatchedDependency": [
+      "package.json:15",
+      "package.json:16",
+      "package.json:17"
+    ]
+  },
+  "report2": {
+    "CssNonIntegerLengthInPixels": [
+      "src/styles.css:106",
+      "src/styles.css:159",
+      "src/styles.css:259",
+      "src/styles.css:276",
+      "src/styles.css:323",
+      "src/styles.css:357",
+      "src/styles.css:396",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:506",
+      "src/styles.css:518",
+      "src/styles.css:540",
+      "src/styles.css:581"
+    ],
+    "CssRedundantUnit": [
+      "src/styles.css:184"
+    ],
+    "CssUnusedSymbol": [
+      "src/styles.css:203",
+      "src/styles.css:210",
+      "src/styles.css:392",
+      "src/styles.css:404",
+      "src/styles.css:405",
+      "src/styles.css:406",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:409",
+      "src/styles.css:511",
+      "src/styles.css:554",
+      "src/styles.css:579"
+    ],
+    "GrazieInspection": [
+      "src/engine/simulation.ts:169"
+    ],
+    "PackageJsonMismatchedDependency": [
+      "package.json:15",
+      "package.json:16",
+      "package.json:17"
+    ]
+  },
+  "report-final": {
+    "CssNonIntegerLengthInPixels": [
+      "src/styles.css:106",
+      "src/styles.css:159",
+      "src/styles.css:259",
+      "src/styles.css:276",
+      "src/styles.css:323",
+      "src/styles.css:357",
+      "src/styles.css:396",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:506",
+      "src/styles.css:518",
+      "src/styles.css:540",
+      "src/styles.css:581"
+    ],
+    "CssRedundantUnit": [
+      "src/styles.css:184"
+    ],
+    "CssUnusedSymbol": [
+      "src/styles.css:203",
+      "src/styles.css:210",
+      "src/styles.css:392",
+      "src/styles.css:404",
+      "src/styles.css:405",
+      "src/styles.css:406",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:409",
+      "src/styles.css:511",
+      "src/styles.css:554",
+      "src/styles.css:579"
+    ],
+    "GrazieInspection": [
+      "src/engine/simulation.ts:169"
+    ],
+    "HtmlWrongAttributeValue": [
+      "src/main.ts:126"
+    ],
+    "PackageJsonMismatchedDependency": [
+      "package.json:15",
+      "package.json:16",
+      "package.json:17"
+    ]
+  },
+  "report4": {
+    "CssNonIntegerLengthInPixels": [
+      "src/styles.css:106",
+      "src/styles.css:159",
+      "src/styles.css:259",
+      "src/styles.css:276",
+      "src/styles.css:323",
+      "src/styles.css:357",
+      "src/styles.css:396",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:506",
+      "src/styles.css:518",
+      "src/styles.css:540",
+      "src/styles.css:581"
+    ],
+    "CssRedundantUnit": [
+      "src/styles.css:184"
+    ],
+    "CssUnusedSymbol": [
+      "src/styles.css:203",
+      "src/styles.css:210",
+      "src/styles.css:392",
+      "src/styles.css:404",
+      "src/styles.css:405",
+      "src/styles.css:406",
+      "src/styles.css:407",
+      "src/styles.css:408",
+      "src/styles.css:409",
+      "src/styles.css:511",
+      "src/styles.css:554",
+      "src/styles.css:579"
+    ],
+    "GrazieInspection": [
+      "src/engine/simulation.ts:169"
+    ],
+    "PackageJsonMismatchedDependency": [
+      "package.json:15",
+      "package.json:16",
+      "package.json:17"
+    ]
+  }
+}

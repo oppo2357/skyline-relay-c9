@@ -123,12 +123,13 @@ function renderLeaderboardList(targetEl: HTMLElement, rows: LeaderboardEntry[]):
 function renderPresets(): void {
   presetButtonsEl.innerHTML = BUILTIN_TEMPO_PROFILES.map(
     (p) => `
-    <button type="button" class="preset-btn ${p.id === activeProfile.id ? 'active' : ''}" aria-pressed="${p.id === activeProfile.id}" data-profile-id="${p.id}">
+    <button type="button" class="preset-btn" data-profile-id="${p.id}">
       <div class="preset-name">${p.name}</div>
       <div class="preset-meta">${p.bpm} BPM · ${p.durationSec}s</div>
     </button>`,
   ).join('');
 
+  syncPresetSelection();
   presetButtonsEl.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const found = BUILTIN_TEMPO_PROFILES.find((p) => p.id === btn.dataset.profileId);
@@ -146,9 +147,13 @@ function setProfile(profile: TempoProfile): void {
     state = createMatchState(activeProfile, Date.now() & 0x7fffffff, 'attract');
     syncOverlays();
   }
+  syncPresetSelection();
+}
+
+function syncPresetSelection(): void {
   // Keep the focused button mounted while changing the tempo.
   presetButtonsEl.querySelectorAll<HTMLButtonElement>('.preset-btn').forEach(btn => {
-    const selected = btn.dataset.profileId === profile.id;
+    const selected = btn.dataset.profileId === activeProfile.id;
     btn.classList.toggle('active', selected);
     btn.setAttribute('aria-pressed', String(selected));
   });

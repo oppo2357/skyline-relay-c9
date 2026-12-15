@@ -1,0 +1,17 @@
+{
+  "chromium": {
+    "focus": "btn-operator",
+    "opened": false,
+    "match_started": true
+  },
+  "firefox": {
+    "focus": "btn-operator",
+    "opened": false,
+    "match_started": true
+  },
+  "webkit": {
+    "focus": "btn-operator",
+    "opened": false,
+    "match_started": true
+  }
+}

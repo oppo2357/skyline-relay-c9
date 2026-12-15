@@ -1,0 +1,14 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/src/engine/simulation.ts</file>
+  <line>25</line>
+  <module>Skyline</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/src/engine/simulation.ts" />
+  <problem_class id="JSUnusedGlobalSymbols" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Unused global symbol</problem_class>
+  <description>Unused constant SECTOR_LABELS</description>
+  <highlighted_element>SECTOR_LABELS</highlighted_element>
+  <language>JavaScript</language>
+  <offset>13</offset>
+  <length>13</length>
+</problem>
+</problems>
